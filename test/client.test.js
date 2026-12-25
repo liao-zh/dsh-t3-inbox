@@ -794,107 +794,6 @@ test('auto background uses T3 colors on native DSH theme, yields reactively to t
   }
 });
 
-test('the sidebar switch pairs the localized view name and icon with its destination', async () => {
-  const env = await clientHarness(['a'],{render:true,storage:true});
-  const previousAct = globalThis.IS_REACT_ACT_ENVIRONMENT;
-  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
-  const {createRoot} = await import('react-dom/client');
-  const shell = document.createElement('div');
-  shell.className = 'kB3qhq_root';
-  document.body.append(shell);
-  const nav = document.createElement('nav');
-  nav.className = 'kB3qhq_panelList';
-  shell.append(nav);
-  const nativeButton = document.createElement('button');
-  nativeButton.className = 'kB3qhq_panelRow';
-  nav.append(nativeButton);
-  const iconRoot = createRoot(nativeButton);
-  const container = document.createElement('div');
-  shell.append(container);
-  const root = createRoot(container);
-  let mounted;
-  try {
-    const findRow = () => env.registrations.find(({options}) => options.name === 'sidebar.panellist');
-    const renderIcon = () => {
-      const {component,options} = findRow();
-      iconRoot.render(React.createElement(component,options.inject()));
-    };
-    const row = findRow();
-    const target = env.registrations.find(({options}) => options.name === 'main' && options.key === row.options.id);
-    assert.equal(env.registrations.some(({options}) => options.name === 'sidebar.footer.action'),false);
-    assert.equal(row.options.label(),'工作区视图');
-    env.locale.set({active:'en',id:'zh'});
-    assert.equal(row.options.label(),'Workspaces View');
-    await act(async () => {
-      env.runtime.toggleMode();
-      renderIcon();
-    });
-    assert.equal(env.runtime.store.getSnapshot().mode,'native');
-    assert.equal(findRow() === row,false);
-    assert.equal(findRow().options.label(),'Inbox View');
-    assert.equal(findRow().options.inject().destination,'inbox');
-    env.locale.set({active:'zh-CN',id:'en'});
-    assert.equal(findRow().options.label(),'收件箱视图');
-    assert.equal(container.querySelector('button'),null);
-    assert.equal(nativeButton.hasAttribute('aria-pressed'),false);
-    const switchIcon = nativeButton.querySelector('svg.t3i-sidebar-switch-icon');
-    assert.equal(switchIcon?.getAttribute('viewBox'),'0 0 16 16');
-    assert.equal(switchIcon?.getAttribute('stroke-width'),'1.15');
-    assert.equal(window.getComputedStyle(switchIcon).display,'block');
-    const trayOutline = switchIcon.querySelector('path').getAttribute('d');
-    const navigationEpoch = env.runtime.store.getSnapshot().navigationEpoch;
-
-    const activatePanel = async () => {
-      await act(async () => {
-        env.panel.set({activePanelId:row.options.id});
-        root.render(React.createElement(target.component,target.options.inject()));
-      });
-      await act(async () => { root.render(null); });
-    };
-    await activatePanel();
-    assert.equal(env.runtime.store.getSnapshot().mode,'inbox');
-    assert.equal(findRow().options.label(),'工作区视图');
-    assert.equal(findRow().options.inject().destination,'workspaces');
-    await act(async () => { renderIcon(); });
-    const folderIcon = nativeButton.querySelector('svg.t3i-sidebar-switch-icon');
-    assert.equal(folderIcon?.getAttribute('stroke-width'),'1.15');
-    assert.notEqual(folderIcon?.querySelector('path').getAttribute('d'),trayOutline);
-    assert.equal(nativeButton.hasAttribute('aria-pressed'),false);
-    assert.equal(env.panel.getSnapshot().activePanelId,null);
-    assert.equal(env.runtime.store.getSnapshot().currentSessionId,'a');
-
-    mounted = await mountBrowser(env,{t:enTranslator(env)});
-    shell.append(mounted.container);
-    assert.equal(window.getComputedStyle(nav).display,'none');
-    assert.equal(mounted.container.querySelector('button[aria-label="Back to Sessions"]'),null);
-    assert.equal(mounted.container.querySelector('.t3i-foot button[aria-label="Sessions"]'),null);
-    assert.equal(mounted.container.querySelector('.t3i-foot button[aria-label="Inbox"]'),null);
-    await act(async () => { env.runtime.setPanelsPosition('top'); });
-    assert.notEqual(window.getComputedStyle(nav).display,'none');
-    await activatePanel();
-    assert.equal(env.runtime.store.getSnapshot().mode,'native');
-    assert.equal(findRow().options.label(),'收件箱视图');
-    assert.equal(nativeButton.hasAttribute('aria-pressed'),false);
-    assert.equal(container.querySelector('button'),null);
-
-    await activatePanel();
-    await act(async () => { iconRoot.render(null); });
-    nativeButton.remove();
-    assert.equal(mounted.container.querySelector('button[aria-label="Back to Sessions"]'),null);
-    await activatePanel();
-    assert.equal(env.runtime.store.getSnapshot().mode,'native');
-    assert.equal(env.panel.getSnapshot().activePanelId,null);
-    assert.equal(env.runtime.store.getSnapshot().navigationEpoch,navigationEpoch);
-    assert.equal(env.openSessionCalls.length,0);
-    assert.equal(env.startSessionCalls.length,0);
-    assert.equal(env.registrations.filter(({options}) => options.name === 'sidebar.panellist').length,1);
-  } finally {
-    await act(async () => { mounted?.root.unmount(); iconRoot.unmount(); root.unmount(); });
-    env.dispose();
-    globalThis.IS_REACT_ACT_ENVIRONMENT = previousAct;
-  }
-});
-
 test('settings can choose either view and show Inbox preferences only in Inbox View', async () => {
   const env = await clientHarness(['a'],{render:true,globalPanels:false});
   const previousAct = globalThis.IS_REACT_ACT_ENVIRONMENT;
@@ -937,6 +836,111 @@ test('settings can choose either view and show Inbox preferences only in Inbox V
     assert.equal(env.runtime.store.getSnapshot().panelsPosition,'footer');
   } finally {
     await act(async () => { root.unmount(); });
+    env.dispose();
+    globalThis.IS_REACT_ACT_ENVIRONMENT = previousAct;
+  }
+});
+
+test('bottom pills switch views in both directions without duplicate top entries and clear only the Inbox panel', async () => {
+  const values = new Map();
+  const storage = { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+  const env = await clientHarness(['a'], { render: true, storage });
+  const previousAct = globalThis.IS_REACT_ACT_ENVIRONMENT;
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  const { createRoot } = await import('react-dom/client');
+  const nativeHost = document.createElement('div');
+  document.body.append(nativeHost);
+  const nativeRoot = createRoot(nativeHost);
+  let mounted;
+  try {
+    const footerEntries = () => env.registrations.filter(({ options }) => options.name === 'sidebar.footer.action');
+    const hasTopSwitch = () => env.registrations.some(({ options }) =>
+      (options.name === 'sidebar.panellist' && options.id === 't3-inbox')
+      || (options.name === 'main' && options.key === 't3-inbox'));
+    const translations = ['en', 'zh', 'ja', 'es', 'fr', 'de', 'ru', 'pt'].map((lang) => {
+      for (const key of ['viewSwitchWorkspaces', 'viewSwitchInbox']) {
+        const label = env.dictionaries[lang]?.[key];
+        assert.equal(typeof label, 'string', `${lang} ${key}`);
+        assert.notEqual(label.trim(), '', `${lang} ${key}`);
+        assert.notEqual(label, key, `${lang} ${key}`);
+      }
+      return env.dictionaries[lang].viewSwitchWorkspaces;
+    });
+    assert.equal(env.dictionaries.en.viewSwitchWorkspaces, 'Workspaces');
+    assert.equal(env.dictionaries.zh.viewSwitchWorkspaces, '工作区');
+    assert.equal(env.dictionaries.en.viewSwitchInbox, 'Inbox');
+    assert.equal(env.dictionaries.zh.viewSwitchInbox, '收件箱');
+    assert.equal(new Set(translations).size >= 6, true, 'translations are localized, not one copied English word');
+
+    assert.equal(footerEntries().length, 0, 'native footer action is absent while Inbox owns the sidebar');
+    assert.equal(hasTopSwitch(), false, 'the old top Inbox View/Workspaces View panel entry is not registered');
+    mounted = await mountBrowser(env, { t: enTranslator(env) });
+    const foot = mounted.container.querySelector('.t3i-foot');
+    const pill = foot.querySelector('.t3i-view-switch-pill');
+    assert.equal(Boolean(pill), true);
+    assert.equal(foot.firstElementChild, foot.querySelector('.t3i-settings-trigger'));
+    assert.equal(foot.lastElementChild, pill, 'view pill sits at the far right of the Inbox footer');
+    assert.equal(pill.getAttribute('aria-label'), 'Workspaces View');
+    assert.equal(pill.querySelector('.t3i-view-switch-label')?.textContent, 'Workspaces');
+    assert.equal(pill.querySelector('svg.t3i-sidebar-switch-icon')?.getAttribute('viewBox'), '0 0 16 16');
+    const workspacesOutline = pill.querySelector('path')?.getAttribute('d');
+    assert.equal(typeof workspacesOutline, 'string');
+    const styles = document.head.querySelector('style[data-t3-inbox]')?.textContent ?? '';
+    assert.equal(styles.includes('.t3i-view-switch-pill {'), true);
+    assert.equal(styles.includes('.t3i-native-view-switch[data-wide="false"] .t3i-view-switch-pill'), true);
+    assert.equal(styles.includes('div:has(> [data-slot="sidebar.footer.action"] .t3i-native-view-switch) { flex-wrap:wrap; }'), true, 'native footer rows wrap above other footer actions');
+
+    await act(async () => { pill.click(); });
+    assert.equal(env.runtime.store.getSnapshot().mode, 'native');
+    assert.equal(values.get('dsh-t3-inbox:mode'), 'native');
+    assert.equal(env.registrations.some(({ options }) => options.name === 'sidebar.workspaces'), false);
+    assert.equal(hasTopSwitch(), false, 'native mode also has no duplicate top switch');
+    assert.equal(footerEntries().length, 1);
+    let nativeEntry = footerEntries()[0];
+    assert.equal(nativeEntry.options.id, 't3-inbox-view-switch');
+    assert.equal(nativeEntry.options.locale, 'dsh-t3-inbox');
+    assert.equal(typeof nativeEntry.component, 'function');
+
+    const renderNative = async (wide) => {
+      nativeEntry = footerEntries()[0];
+      await act(async () => {
+        nativeRoot.render(React.createElement(nativeEntry.component, { ...nativeEntry.options.inject(), wide, t: enTranslator(env) }));
+      });
+    };
+    await renderNative(true);
+    const nativeSwitch = () => nativeHost.querySelector('.t3i-native-view-switch');
+    const nativeButton = () => nativeHost.querySelector('.t3i-view-switch-pill');
+    assert.equal(nativeSwitch().dataset.wide, 'true');
+    assert.equal(nativeHost.querySelector('.t3i-view-switch-label')?.textContent, 'Inbox');
+    assert.equal(nativeButton().getAttribute('aria-label'), 'Inbox View');
+    assert.equal(nativeButton().querySelector('svg.t3i-sidebar-switch-icon')?.getAttribute('viewBox'), '0 0 16 16');
+    assert.equal(nativeButton().querySelector('svg.t3i-sidebar-switch-icon')?.getAttribute('width'), '14');
+    assert.notEqual(nativeButton().querySelector('path')?.getAttribute('d'), workspacesOutline, 'each pill uses its destination icon');
+
+    await renderNative(false);
+    assert.equal(nativeSwitch().dataset.wide, 'false');
+    assert.equal(nativeHost.querySelector('.t3i-view-switch-label'), null, 'rail keeps only the icon');
+    assert.equal(nativeButton().getAttribute('aria-label'), 'Inbox View');
+
+    await act(async () => { env.panel.set({ activePanelId: 't3-inbox' }); });
+    await renderNative(true);
+    await act(async () => { nativeButton().click(); });
+    assert.equal(env.runtime.store.getSnapshot().mode, 'inbox');
+    assert.equal(values.get('dsh-t3-inbox:mode'), 'inbox');
+    assert.equal(env.panel.getSnapshot().activePanelId, null, 'the Inbox launcher panel is closed when returning to Inbox');
+    assert.equal(footerEntries().length, 0, 'native footer action unregisters again in Inbox mode');
+    assert.equal(hasTopSwitch(), false, 'returning to Inbox does not re-add the old top Workspaces View entry');
+    assert.equal(env.registrations.some(({ options }) => options.name === 'sidebar.workspaces'), true);
+
+    await act(async () => { env.runtime.setMode('native'); });
+    assert.equal(hasTopSwitch(), false);
+    await renderNative(true);
+    await act(async () => { env.panel.set({ activePanelId: 'plugins' }); });
+    await act(async () => { nativeButton().click(); });
+    assert.equal(env.runtime.store.getSnapshot().mode, 'inbox');
+    assert.equal(env.panel.getSnapshot().activePanelId, 'plugins', 'an unrelated main panel stays open');
+  } finally {
+    await act(async () => { mounted?.root.unmount(); nativeRoot.unmount(); });
     env.dispose();
     globalThis.IS_REACT_ACT_ENVIRONMENT = previousAct;
   }
@@ -5940,7 +5944,7 @@ test('T3 floating hover tooltips on Snooze, Settle, Un-settle, Wake, Unpin, Woke
 
 
 
-test('footer global panels render host icons, filter own switch, toggle active panel, overflow into More menu, and respect Global panels setting', async () => {
+test('footer global panels render host icons, toggle active panel, overflow into More menu, and respect Global panels setting', async () => {
   let currentLang = 'en';
   const labelsByLang = {
     en: { plugins: 'Plugins', schedules: 'Automation tasks', alpha: 'Alpha', beta: 'Beta' },
@@ -5982,7 +5986,7 @@ test('footer global panels render host icons, filter own switch, toggle active p
     const moreMenu = () => mounted.container.querySelector('.t3i-foot-panels-menu');
     const footerAllButtons = () => [...mounted.container.querySelectorAll('.t3i-foot > button, .t3i-foot > .t3i-filter-anchor > button')];
 
-    // 1. Default 'footer' mode hides top host panelList, filters out own 't3-inbox' switch, sorts by order, and renders factory icons.
+    // 1. Default 'footer' mode hides top host panelList, sorts global panels by order, and renders factory icons.
     assert.equal(document.documentElement.getAttribute('data-t3-inbox-nav'), 'off');
     assert.equal(window.getComputedStyle(hostPanelsEl).display, 'none');
     assert.deepEqual(
@@ -6042,7 +6046,7 @@ test('footer global panels render host icons, filter own switch, toggle active p
     currentLang = 'en';
     await act(async () => { env.locale.set({ id: 'en', active: 'en-US' }); });
 
-    // 5. Adding 2 more panels (4 total) caps inline footer buttons at 4 total (Settings + 2 + More) and moves overflow into More menu.
+    // 5. Adding 2 more panels caps inline footer buttons at 4 panel controls (Settings + 2 + More); the view-switch pill adds one more direct footer button.
     let disposeAlpha;
     let disposeBeta;
     await act(async () => {
@@ -6055,7 +6059,7 @@ test('footer global panels render host icons, filter own switch, toggle active p
     });
     assert.deepEqual(footerPanels().map((btn) => btn.getAttribute('data-panel-id')), ['plugins', 'schedules']);
     assert.equal(Boolean(moreBtn()), true);
-    assert.equal(footerAllButtons().length, 4);
+    assert.equal(footerAllButtons().length, 5);
 
     // Open More menu -> focuses first item, renders factory + fallback icons, ArrowDown/Up navigates, click selects & activates.
     await act(async () => { moreBtn().click(); });
@@ -7430,4 +7434,3 @@ test('v0.2.7 settle/snooze self-clear preserves Cmd+Z Undo and Done, restore/wak
     env.dispose();
   }
 });
-

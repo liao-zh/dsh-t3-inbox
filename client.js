@@ -20,6 +20,8 @@ window.__ModuleLoader__.load({
       inbox: 'Inbox',
       inboxView: 'Inbox View',
       workspacesView: 'Workspaces View',
+      viewSwitchWorkspaces: 'Workspaces',
+      viewSwitchInbox: 'Inbox',
       expandInbox: 'Expand Inbox',
       search: 'Search',
       searchThreads: 'Search threads',
@@ -274,6 +276,8 @@ window.__ModuleLoader__.load({
       inbox: '收件箱',
       inboxView: '收件箱视图',
       workspacesView: '工作区视图',
+      viewSwitchWorkspaces: '工作区',
+      viewSwitchInbox: '收件箱',
       expandInbox: '展开收件箱',
       search: '搜索',
       searchThreads: '搜索会话',
@@ -528,6 +532,8 @@ window.__ModuleLoader__.load({
       inbox: '受信トレイ',
       inboxView: '受信トレイ表示',
       workspacesView: 'ワークスペース表示',
+      viewSwitchWorkspaces: 'ワークスペース',
+      viewSwitchInbox: '受信トレイ',
       expandInbox: '受信トレイを展開',
       search: '検索',
       searchThreads: 'スレッドを検索',
@@ -782,6 +788,8 @@ window.__ModuleLoader__.load({
       inbox: 'Bandeja de entrada',
       inboxView: 'Vista de bandeja de entrada',
       workspacesView: 'Vista de espacios de trabajo',
+      viewSwitchWorkspaces: 'Espacios de trabajo',
+      viewSwitchInbox: 'Bandeja de entrada',
       expandInbox: 'Expandir bandeja de entrada',
       search: 'Buscar',
       searchThreads: 'Buscar hilos',
@@ -1036,6 +1044,8 @@ window.__ModuleLoader__.load({
       inbox: 'Boîte de réception',
       inboxView: 'Vue boîte de réception',
       workspacesView: 'Vue espaces de travail',
+      viewSwitchWorkspaces: 'Espaces de travail',
+      viewSwitchInbox: 'Boîte de réception',
       expandInbox: 'Déplier la boîte de réception',
       search: 'Rechercher',
       searchThreads: 'Rechercher des fils',
@@ -1290,6 +1300,8 @@ window.__ModuleLoader__.load({
       inbox: 'Posteingang',
       inboxView: 'Posteingang-Ansicht',
       workspacesView: 'Arbeitsbereich-Ansicht',
+      viewSwitchWorkspaces: 'Arbeitsbereiche',
+      viewSwitchInbox: 'Posteingang',
       expandInbox: 'Posteingang erweitern',
       search: 'Suchen',
       searchThreads: 'Threads durchsuchen',
@@ -1544,6 +1556,8 @@ window.__ModuleLoader__.load({
       inbox: 'Входящие',
       inboxView: 'Режим входящих',
       workspacesView: 'Режим рабочих областей',
+      viewSwitchWorkspaces: 'Рабочие области',
+      viewSwitchInbox: 'Входящие',
       expandInbox: 'Развернуть входящие',
       search: 'Поиск',
       searchThreads: 'Поиск тредов',
@@ -1798,6 +1812,8 @@ window.__ModuleLoader__.load({
       inbox: 'Caixa de entrada',
       inboxView: 'Visualização da caixa de entrada',
       workspacesView: 'Visualização de workspaces',
+      viewSwitchWorkspaces: 'Áreas de trabalho',
+      viewSwitchInbox: 'Caixa de entrada',
       expandInbox: 'Expandir caixa de entrada',
       search: 'Pesquisar',
       searchThreads: 'Pesquisar threads',
@@ -2561,6 +2577,17 @@ window.__ModuleLoader__.load({
       /* Own T3-style single-row footer bar inside the Inbox column */
       .t3i-foot { position:relative; display:flex; flex:none; align-items:center; gap:4px; padding:4px 8px 8px; border-top:0; }
       .t3i-foot .t3i-icon-button { width:32px; height:32px; }
+      /* Shared compact view-switch pill used by both sidebar footers. */
+      .t3i-view-switch-pill { display:inline-flex; flex:0 1 auto; align-items:center; gap:4px; width:auto; min-width:0; height:28px; padding:0 9px 0 7px; border:1px solid var(--dsw-alias-border-l2); border-radius:999px; background:transparent; color:var(--t3i-secondary-label, var(--dsw-alias-label-secondary)); font:inherit; font-size:11px; font-weight:600; line-height:1; white-space:nowrap; cursor:pointer; }
+      .t3i-view-switch-pill:hover { color:var(--dsw-alias-label-primary); background:var(--t3i-control-hover, var(--dsw-alias-interactive-bg-hover)); }
+      .t3i-view-switch-pill:focus-visible { outline:2px solid var(--t3i-accent, var(--dsw-alias-state-business-primary, #1b4ed8)); outline-offset:-2px; }
+      .t3i-view-switch-pill > svg { display:block; flex:none; }
+      .t3i-view-switch-label { display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      /* Native sidebar footer entry: a matching pill aligned with the Inbox footer pill. */
+      div:has(> [data-slot="sidebar.footer.action"] .t3i-native-view-switch) { flex-wrap:wrap; }
+      .t3i-native-view-switch { display:flex; flex:none; align-items:center; justify-content:flex-end; width:100%; box-sizing:border-box; padding:4px 8px 8px; }
+      .t3i-native-view-switch[data-wide="false"] { width:auto; padding:0; }
+      .t3i-native-view-switch[data-wide="false"] .t3i-view-switch-pill { justify-content:center; width:36px; height:36px; padding:0; }
       .t3i-foot-panel-glyph { display:inline-flex; flex:none; align-items:center; justify-content:center; width:16px; height:16px; line-height:0; }
       .t3i-foot-panel-glyph > svg { display:block; flex:none; }
       .t3i-foot-panel[data-active="true"]::after, .t3i-foot-panels-more[aria-expanded="true"]::after { display:none; }
@@ -6389,6 +6416,21 @@ window.__ModuleLoader__.load({
       return h('span',{className:'t3i-foot-panel-glyph','aria-hidden':true},glyph);
     }
 
+    function InboxViewSwitchPill({ runtime, t }) {
+      const label = t('workspacesView');
+      return h(TooltipButton,{
+        type:'button',
+        className:'t3i-view-switch-pill',
+        'aria-label':label,
+        tooltip:label,
+        tooltipSide:'top',
+        onPointerDown:stopRow(),
+        onClick:() => { runtime.setMode('native',{restoreFocus:true}); },
+      },
+        h(SidebarSwitchIcon,{destination:'workspaces',size:14}),
+        h('span',{className:'t3i-view-switch-label','aria-hidden':'true'},t('viewSwitchWorkspaces')));
+    }
+
     function InboxFooter({ undo, panelsPosition = 'footer', globalPanels = [], activePanelId = null, renderFactorySlot = null, runtime, t }) {
       const showPanels = panelsPosition === 'footer' && globalPanels.length > 0;
       const inlinePanels = showPanels
@@ -6530,7 +6572,8 @@ window.__ModuleLoader__.load({
                 h('span',{className:'t3i-project-option-label'},panel.label),
                 active ? h(Icon,{name:'check',size:14,className:'t3i-foot-panel-check'}) : null);
             })) : null) : null,
-        h(FootUndo,{undo,runtime,t}));
+        h(FootUndo,{undo,runtime,t}),
+        h(InboxViewSwitchPill,{runtime,t}));
     }
 
     function navigateMenuItems(event, container) {
@@ -7863,6 +7906,22 @@ window.__ModuleLoader__.load({
         className:'t3i-sidebar-switch-icon','aria-hidden':true,focusable:'false',
       },h('path',{d:outline}));
     }
+    function NativeFooterSwitch({ wide = true, inbox:runtime, t }) {
+      const label = t('inboxView');
+      const showLabel = wide !== false;
+      return h('div',{className:'t3i-native-view-switch','data-wide':String(showLabel)},
+        h(TooltipButton,{
+          type:'button',
+          className:'t3i-view-switch-pill',
+          'aria-label':label,
+          tooltip:label,
+          tooltipSide:'top',
+          tooltipSuppressed:showLabel,
+          onClick:() => runtime.openInboxFromFooter(),
+        },
+          h(SidebarSwitchIcon,{destination:'inbox',size:14}),
+          showLabel ? h('span',{className:'t3i-view-switch-label','aria-hidden':'true'},t('viewSwitchInbox')) : null));
+    }
     function InboxSettingsNavIcon({ size = 16 }) {
       return h('svg',{
         width:size,height:size,viewBox:'0 0 16 16',fill:'none',stroke:'currentColor',
@@ -7871,11 +7930,6 @@ window.__ModuleLoader__.load({
       },
         h('path',{d:'M2.25 8.25 4.05 4.1a1.1 1.1 0 0 1 1.01-.66h5.88a1.1 1.1 0 0 1 1.01.66l1.8 4.15v3.35A1.4 1.4 0 0 1 12.35 13h-8.7a1.4 1.4 0 0 1-1.4-1.4Z'}),
         h('path',{d:'M2.25 8.25h3.4l1.15 1.75h2.4l1.15-1.75h3.4'}));
-    }
-
-    function InboxPanelLauncher({ inbox:runtime }) {
-      React.useLayoutEffect(() => { runtime.toggleInboxFromPanel(); },[runtime]);
-      return null;
     }
 
     function InboxActivation({ inbox:runtime, onDismiss }) {
@@ -8683,7 +8737,7 @@ window.__ModuleLoader__.load({
             store.set({mode:nextMode,selectedIds:[],anchorId:null,viewRevision:current.viewRevision+1,pendingNavigation:null,navigationOwner:null});
             if (restoreFocus) window.requestAnimationFrame?.(() => {
               if (!active || store.getSnapshot().mode !== nextMode) return;
-              const nativeRow = document.querySelector('.t3i-sidebar-switch-icon')?.closest?.(`button${hostCls('panelRow')}`);
+              const nativeRow = document.querySelector('.t3i-native-view-switch .t3i-view-switch-pill');
               const controls = [
                 nativeRow,
                 document.querySelector(`${hostCls('panelList')} button[aria-haspopup="menu"]`),
@@ -8693,10 +8747,9 @@ window.__ModuleLoader__.load({
               next?.focus({preventScroll:true});
             });
           },
-          toggleInboxFromPanel() {
-            if (ctx.layout.panelInfo.getSnapshot().activePanelId !== INBOX_PANEL_ID) return;
-            runtime.toggleMode({restoreFocus:true});
-            ctx.layout.selectPanel(null);
+          openInboxFromFooter() {
+            if (ctx.layout.panelInfo.getSnapshot().activePanelId === INBOX_PANEL_ID) ctx.layout.selectPanel(null);
+            runtime.setMode('inbox');
           },
           applyActivationDefaults() {
             if (store.getSnapshot().mode !== 'inbox') runtime.setMode('inbox');
@@ -9800,28 +9853,24 @@ window.__ModuleLoader__.load({
           const unsubscribe = store.subscribe(sync);
           return () => { unsubscribe(); clear(); };
         }, 't3-inbox: detached startup error toast');
-        ctx.slots.inject('main',() => ctx.slots.register({name:'main',key:INBOX_PANEL_ID,locale:NS,inject:() => ({inbox:runtime})},InboxPanelLauncher));
-        ctx.slots.inject('sidebar.panellist',() => {
-          let mode = store.getSnapshot().mode;
-          const register = () => {
-            const destination = mode === 'inbox' ? 'workspaces' : 'inbox';
-            const label = destination === 'workspaces' ? 'workspacesView' : 'inboxView';
-            return ctx.slots.register({
-              name:'sidebar.panellist',id:INBOX_PANEL_ID,order:30,locale:NS,
-              label:() => translate(runtime.locale(),label),inject:() => ({destination}),
-            },SidebarSwitchIcon);
+        ctx.effect(() => {
+          let disposeSwitch;
+          const reconcile = () => {
+            const native = store.getSnapshot().mode === 'native';
+            if (native && !disposeSwitch) {
+              disposeSwitch = ctx.slots.inject('sidebar.footer.action',() => ctx.slots.register({
+                name:'sidebar.footer.action',id:'t3-inbox-view-switch',order:30,locale:NS,
+                inject:() => ({inbox:runtime}),
+              },NativeFooterSwitch));
+            } else if (!native && disposeSwitch) {
+              disposeSwitch();
+              disposeSwitch = undefined;
+            }
           };
-          let dispose = register();
-          // The host refreshes panel labels on registration and locale changes.
-          const unsubscribe = store.subscribe(() => {
-            const nextMode = store.getSnapshot().mode;
-            if (nextMode === mode) return;
-            mode = nextMode;
-            dispose();
-            dispose = register();
-          });
-          return () => { unsubscribe(); dispose(); };
-        });
+          reconcile();
+          const unsubscribe = store.subscribe(reconcile);
+          return () => { unsubscribe(); disposeSwitch?.(); };
+        },'t3-inbox: native footer switch');
         const resolvePanelLabel = (label, fallbackId) => {
           try {
             const value = typeof label === 'function' ? label() : label;
@@ -9861,7 +9910,7 @@ window.__ModuleLoader__.load({
         ctx.effect(() => {
           if (typeof ctx.slots.onEntryError !== 'function') return;
           return ctx.slots.onEntryError((_key,registration,cause) => {
-            if (![InboxBrowser,InboxPanelLauncher,SidebarSwitchIcon,InboxSettingsNavIcon,InboxActivation].includes(registration?.component)) return;
+            if (![InboxBrowser,SidebarSwitchIcon,InboxSettingsNavIcon,InboxActivation].includes(registration?.component)) return;
             store.set({slotError:cause instanceof Error ? cause.message : String(cause)});
           });
         },'t3-inbox: own Slot errors');

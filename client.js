@@ -8707,7 +8707,23 @@ window.__ModuleLoader__.load({
               return { ok:false, error };
             }
           } : null,
-          searchSessionContent:typeof ctx.sessions?.search === 'function' ? (query, signal) => ctx.sessions.search(query, signal) : null,
+          searchSessionContent:(typeof ctx.sessions?.searchStream === 'function'
+            ? async (query, signal) => {
+                const items = [];
+                let hasMore = false;
+                try {
+                  for await (const frame of ctx.sessions.searchStream({ query, archived:'include' }, signal)) {
+                    if (frame?.type === 'matches' && Array.isArray(frame.items)) items.push(...frame.items);
+                    else if (frame?.type === 'done') hasMore = frame.hasMore === true;
+                  }
+                  return { ok:true, value:{ items, hasMore } };
+                } catch (error) {
+                  return { ok:false, error };
+                }
+              }
+            : typeof ctx.sessions?.search === 'function'
+              ? (query, signal) => ctx.sessions.search(query, signal)
+              : null),
           archiveMany:(typeof ctx.workspaces?.archiveSession === 'function' || typeof ctx.uiWorkspace?.archiveSession === 'function') ? async (cards) => {
             const archiveFn = typeof ctx.workspaces?.archiveSession === 'function'
               ? (id, opts) => ctx.workspaces.archiveSession(id, opts)

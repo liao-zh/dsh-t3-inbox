@@ -102,7 +102,7 @@ All preferences persist locally per profile across restarts.
 
 ## Compatibility & Known Limitations
 
-- **Host requirement**: `dsh >= 0.2.2-rc.1 < 0.4.0-0` (verified on DeepSeek Harness `0.2.2-rc.5` and `0.3.0-rc.5`, covering `0.2.x` and `0.3.x` prerelease and stable ranges).
+- **Host requirement**: `dsh >= 0.2.2-rc.1 < 0.5.0-0` (verified on DeepSeek Harness `0.2.2-rc.5` and `0.3.0-rc.5`, source-level compatibility checked against `0.4.0-rc.1`; covering `0.2.x`, `0.3.x`, and `0.4.x` prerelease and stable ranges).
 - **Sidebar shell CSS coupling**: Seamless wide-mode shell styling uses hash-agnostic selectors across `@deepseek-ai/dsh-client-ui-sidebar` layout classes (`.kB3qhq_*`, `.wtg9ga_*`, `.hHd-Xa_*`). Major upstream host sidebar redesigns may require plugin updates; switching to **Workspaces View** always restores the unmodified native UI.
 - **Scope notes**:
   - `capabilities.awaitedWork` is `false`; live running status uses native Host runtime/queue signals.

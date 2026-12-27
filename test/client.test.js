@@ -56,7 +56,7 @@ async function hostHarness(ids) {
   return { host, table };
 }
 
-async function clientHarness(ids, { holdActions = false, injectSharedModel = false, render = false, nativeMenus = false, openContextMenus = false, shortcuts = false, storage = undefined, renameSession = null, sessionsUsing = null, searchSessions = null, archiveSession = null, globalPanels = true, hostPanels = [] } = {}) {
+async function clientHarness(ids, { holdActions = false, injectSharedModel = false, render = false, nativeMenus = false, openContextMenus = false, shortcuts = false, storage = undefined, renameSession = null, sessionsUsing = null, searchSessions = null, searchStreamSessions = null, archiveSession = null, globalPanels = true, hostPanels = [] } = {}) {
   const { host, table } = await hostHarness(ids);
   const panel = source({ activePanelId: null });
   const sessions = source({ byId: { [ids[0]]: { id: ids[0], retainedBy: { mainView: 1 } } } });
@@ -151,6 +151,7 @@ async function clientHarness(ids, { holdActions = false, injectSharedModel = fal
       ...(typeof sessionsUsing === 'function' ? { using: sessionsUsing } : {}),
       ...(typeof renameSession === 'function' ? { manager: { rename: renameSession } } : {}),
       ...(typeof searchSessions === 'function' ? { search: searchSessions } : {}),
+      ...(typeof searchStreamSessions === 'function' ? { searchStream: searchStreamSessions } : {}),
     },
     workspaces: {
       list: workspaces,
@@ -320,6 +321,36 @@ test('Host records build timings and tree/member call counts', async () => {
     assert.ok(env.host.stats.lastMemberMs >= 0);
     assert.ok(env.host.stats.lastTreeMs >= 0);
     assert.equal(env.host.stats.lastMemberErrors, 0);
+  } finally { env.dispose(); }
+});
+
+test('v0.4.0 searchStream fallback requests archived hits and drains matches frames', async () => {
+  const calls = [];
+  const env = await clientHarness(['a'], {
+    searchStreamSessions: async function* (request, signal) {
+      calls.push({ request, signal });
+      yield { type:'matches', items:[{ sessionId:'a', snippet:'needle one' }, { sessionId:'alpha', snippet:'needle alpha' }] };
+      yield { type:'matches', items:[{ sessionId:'b', snippet:'needle two' }] };
+      yield { type:'done', hasMore:true, available:true, complete:true };
+    },
+  });
+  try {
+    assert.equal(typeof env.runtime.searchSessionContent, 'function');
+    const controller = new AbortController();
+    const result = await env.runtime.searchSessionContent('needle', controller.signal);
+    assert.equal(calls.length, 1);
+    assert.deepEqual(calls[0].request, { query:'needle', archived:'include' });
+    assert.equal(calls[0].signal, controller.signal);
+    assert.deepEqual(result, {
+      ok:true,
+      value:{
+        items:[
+          { sessionId:'a', snippet:'needle one' }, { sessionId:'alpha', snippet:'needle alpha' },
+          { sessionId:'b', snippet:'needle two' },
+        ],
+        hasMore:true,
+      },
+    });
   } finally { env.dispose(); }
 });
 

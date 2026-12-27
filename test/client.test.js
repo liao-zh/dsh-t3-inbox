@@ -918,8 +918,19 @@ test('bottom pills switch views in both directions without duplicate top entries
     assert.equal(typeof workspacesOutline, 'string');
     const styles = document.head.querySelector('style[data-t3-inbox]')?.textContent ?? '';
     assert.equal(styles.includes('.t3i-view-switch-pill {'), true);
+    assert.equal(styles.includes('height:28px; padding:0 8px;'), true, 'view switch matches the desktop update action height and padding');
+    assert.equal(styles.includes('border-radius:var(--dsw-radius-sm, 8px);'), true, 'view switch uses the update action corner radius');
+    assert.equal(styles.includes('border:1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent);'), true, 'view switch uses a neutral tinted border');
+    assert.equal(styles.includes('background:color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent);'), true, 'view switch uses a subtle neutral fill');
+    assert.equal(styles.includes('color:var(--dsw-alias-label-secondary, var(--dsw-alias-label-primary));'), true, 'view switch uses neutral label color');
+    assert.equal(styles.includes('font-size:12px; font-weight:500; line-height:18px;'), true, 'view switch uses the update action typography');
+    assert.equal(styles.includes('min-height:52px; padding:4px 8px 8px; box-sizing:border-box;'), true, 'Inbox footer aligns with the host account row rhythm');
     assert.equal(styles.includes('.t3i-native-view-switch[data-wide="false"] .t3i-view-switch-pill'), true);
-    assert.equal(styles.includes('div:has(> [data-slot="sidebar.footer.action"] .t3i-native-view-switch) { flex-wrap:wrap; }'), true, 'native footer rows wrap above other footer actions');
+    assert.equal(styles.includes('grid-template-columns:minmax(0, 1fr) auto'), true, 'native footer shares the bottom account row with the view switch');
+    assert.equal(styles.includes('> :is([class$="_footerActions"],[class*="_footerActions "]) { display:contents; }'), true, 'native footer actions collapse into the shared row grid');
+    assert.equal(styles.includes('grid-column:1; grid-row:2; min-width:0;'), true, 'settings seat occupies the left bottom column');
+    assert.equal(styles.includes('grid-column:2; grid-row:2; align-self:center; width:auto; padding:0;'), true, 'view switch occupies the right bottom column');
+    assert.equal(styles.includes('div:has(> [data-slot="sidebar.footer.action"] .t3i-native-view-switch) { flex-wrap:wrap; }'), false, 'old wrapped footer row is removed');
 
     await act(async () => { pill.click(); });
     assert.equal(env.runtime.store.getSnapshot().mode, 'native');

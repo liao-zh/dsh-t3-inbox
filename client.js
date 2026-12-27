@@ -2575,19 +2575,23 @@ window.__ModuleLoader__.load({
       @media (prefers-reduced-motion: no-preference) { .t3i-row, .t3i-icon-button { transition:background-color 120ms ease,color 120ms ease; } }
 
       /* Own T3-style single-row footer bar inside the Inbox column */
-      .t3i-foot { position:relative; display:flex; flex:none; align-items:center; gap:4px; padding:4px 8px 8px; border-top:0; }
+      .t3i-foot { position:relative; display:flex; flex:none; align-items:center; gap:4px; min-height:52px; padding:4px 8px 8px; box-sizing:border-box; border-top:0; }
       .t3i-foot .t3i-icon-button { width:32px; height:32px; }
-      /* Shared compact view-switch pill used by both sidebar footers. */
-      .t3i-view-switch-pill { display:inline-flex; flex:0 1 auto; align-items:center; gap:4px; width:auto; min-width:0; height:28px; padding:0 9px 0 7px; border:1px solid var(--dsw-alias-border-l2); border-radius:999px; background:transparent; color:var(--t3i-secondary-label, var(--dsw-alias-label-secondary)); font:inherit; font-size:11px; font-weight:600; line-height:1; white-space:nowrap; cursor:pointer; }
-      .t3i-view-switch-pill:hover { color:var(--dsw-alias-label-primary); background:var(--t3i-control-hover, var(--dsw-alias-interactive-bg-hover)); }
-      .t3i-view-switch-pill:focus-visible { outline:2px solid var(--t3i-accent, var(--dsw-alias-state-business-primary, #1b4ed8)); outline-offset:-2px; }
+      /* Shared compact view-switch pill used by both sidebar footers (neutral gray, matches update action geometry). */
+      .t3i-view-switch-pill { display:inline-flex; flex:0 1 auto; align-items:center; gap:4px; width:auto; min-width:0; height:28px; padding:0 8px; box-sizing:border-box; border:1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent); border-radius:var(--dsw-radius-sm, 8px); background:color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent); color:var(--dsw-alias-label-secondary, var(--dsw-alias-label-primary)); font:inherit; font-size:12px; font-weight:500; line-height:18px; white-space:nowrap; cursor:pointer; }
+      .t3i-view-switch-pill:hover { background:color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent); }
+      .t3i-view-switch-pill:focus-visible { outline:2px solid color-mix(in srgb, var(--dsw-alias-label-primary) 45%, transparent); outline-offset:-2px; }
       .t3i-view-switch-pill > svg { display:block; flex:none; }
       .t3i-view-switch-label { display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-      /* Native sidebar footer entry: a matching pill aligned with the Inbox footer pill. */
-      div:has(> [data-slot="sidebar.footer.action"] .t3i-native-view-switch) { flex-wrap:wrap; }
+      /* Native sidebar footer entry: in the wide layout the switch shares the bottom account row. */
+      ${hostCls('footArea')}:has(.t3i-native-view-switch[data-wide="true"]) { display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:center; column-gap:8px; }
+      ${hostCls('footArea')}:has(.t3i-native-view-switch[data-wide="true"]) > ${hostCls('footerActions')} { display:contents; }
+      ${hostCls('footArea')}:has(.t3i-native-view-switch[data-wide="true"]) [data-slot="sidebar.footer.action"] > :not(.t3i-native-view-switch) { grid-column:1 / -1; grid-row:1; }
+      ${hostCls('footArea')}:has(.t3i-native-view-switch[data-wide="true"]) > ${hostCls('settingsArea')} { grid-column:1; grid-row:2; min-width:0; }
       .t3i-native-view-switch { display:flex; flex:none; align-items:center; justify-content:flex-end; width:100%; box-sizing:border-box; padding:4px 8px 8px; }
+      ${hostCls('footArea')}:has(.t3i-native-view-switch[data-wide="true"]) .t3i-native-view-switch { grid-column:2; grid-row:2; align-self:center; width:auto; padding:0; }
       .t3i-native-view-switch[data-wide="false"] { width:auto; padding:0; }
-      .t3i-native-view-switch[data-wide="false"] .t3i-view-switch-pill { justify-content:center; width:36px; height:36px; padding:0; }
+      .t3i-native-view-switch[data-wide="false"] .t3i-view-switch-pill { justify-content:center; width:36px; height:36px; padding:0; border-radius:var(--dsw-radius-md, 12px); }
       .t3i-foot-panel-glyph { display:inline-flex; flex:none; align-items:center; justify-content:center; width:16px; height:16px; line-height:0; }
       .t3i-foot-panel-glyph > svg { display:block; flex:none; }
       .t3i-foot-panel[data-active="true"]::after, .t3i-foot-panels-more[aria-expanded="true"]::after { display:none; }

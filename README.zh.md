@@ -5,11 +5,13 @@
 [English](README.md) | 简体中文
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.2.7-1b4ed8.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-0.2.7--fork.2-1b4ed8.svg)](package.json)
 [![npm 月下载量](https://img.shields.io/npm/dm/dsh-t3-inbox)](https://www.npmjs.com/package/dsh-t3-inbox)
 [![DeepSeek Harness](https://img.shields.io/badge/dsh-%3E%3D0.2.2--rc.1-0f1115.svg)](package.json)
 
 > **声明：** 视觉与注意力收件箱体验灵感来源于开源项目 [T3 Code](https://github.com/pingdotgg/t3code)。本项目为独立社区插件，与 Ping Labs 或 DeepSeek 官方均无从属关系。
+
+> **个人 fork 说明：** 当前 `feat/footer-view-switch` 分支是基于上游 `dsh-t3-inbox` v0.2.7 的个人 fork，版本 `0.2.7-fork.2`。本 fork 增加底栏视图切换胶囊（原生工作区视图中“收件箱”与底部账号行同行），收件箱底栏使用同款中性灰按钮并保持左下角仅设置按钮，同时修复 DSH 客户端 Cordis 代理下的视图切换报错。详见 [changelog-fork.md](changelog-fork.md)。
 
 ![浅色与深色模式侧边栏对比](docs/images/sidebar-light-dark.zh.png)
 

@@ -977,6 +977,28 @@ test('bottom pills switch views in both directions without duplicate top entries
   }
 });
 
+test('view switching survives a throwing Cordis ctx.get and still reads session status', async () => {
+  const env = await clientHarness(['a'], { render: true });
+  try {
+    const statusSource = source(new Map([
+      ['a', { running: true, pendingInteraction: undefined, completionUnread: false, completionFailed: false }],
+    ]));
+    const nativeStatus = {
+      getSnapshot: statusSource.getSnapshot,
+      subscribe: statusSource.subscribe,
+      readingReady: source(true),
+      mark: async () => {},
+    };
+    env.ctx.get = () => { throw new RangeError('Maximum call stack size exceeded'); };
+    env.ctx.uiSession = { sessionStatus: nativeStatus, pendingInteractions: source(new Map()) };
+    assert.doesNotThrow(() => env.runtime.setMode('native'));
+    assert.equal(env.runtime.store.getSnapshot().mode, 'native');
+    assert.doesNotThrow(() => env.runtime.setMode('inbox'));
+    assert.equal(env.runtime.store.getSnapshot().mode, 'inbox');
+    assert.equal(env.runtime.sessionStatusBridge.getSnapshot()?.get('a')?.running, true);
+  } finally { env.dispose(); }
+});
+
 test('snooze settings serialize rapid edits and all menu entries use the saved options', async () => {
   const env = await clientHarness(['a','b'], {render:true,nativeMenus:true});
   const previousAct = globalThis.IS_REACT_ACT_ENVIRONMENT;
@@ -7288,6 +7310,7 @@ test('v0.2.7 real Cordis Context proxy boots cleanly without uiSession inject an
     };
     const providerFork = root.plugin({
       apply(pCtx) {
+        pCtx.provide('uiSession', { sessionStatus: nativeStatus, pendingInteractions: source(new Map()) });
         pCtx.provide('uiSession.sessionStatus', nativeStatus);
       },
     });

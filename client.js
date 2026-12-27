@@ -8276,22 +8276,33 @@ window.__ModuleLoader__.load({
         };
         const pendingOverlay = resolvePendingOverlay();
         const runningOverlay = resolveRunningOverlay();
-        const getUiSession = () => {
-          if (typeof ctx.get === 'function') {
-            const fromGet = ctx.get('uiSession');
-            if (fromGet !== undefined) return fromGet;
-            if (ctx.fiber) return null;
+        // Cordis 4.2.x client proxy can recurse while reading `ctx.get` from an event handler.
+        // Optional uiSession services are captured through declared `ctx.inject` below; keep
+        // `ctx.get` as a guarded fallback and disable it after the first failure.
+        let ctxGetDisabled = false;
+        const readOptionalService = (name) => {
+          if (ctxGetDisabled) return undefined;
+          try {
+            if (typeof ctx.get !== 'function') return undefined;
+            return ctx.get(name);
+          } catch {
+            ctxGetDisabled = true;
+            return undefined;
           }
+        };
+        let injectedSessionStatus = null;
+        let injectedPendingInteractions = null;
+        const getUiSession = () => {
+          const fromGet = readOptionalService('uiSession');
+          if (fromGet !== undefined) return fromGet;
           try { return ctx.uiSession ?? null; } catch { return null; }
         };
         const getUiSessionStatus = () => {
-          if (typeof ctx.get === 'function') {
-            const direct = ctx.get('uiSession.sessionStatus');
-            if (direct !== undefined) return direct;
-            const ns = ctx.get('uiSession');
-            if (ns?.sessionStatus !== undefined) return ns.sessionStatus;
-            if (ctx.fiber) return null;
-          }
+          if (injectedSessionStatus) return injectedSessionStatus;
+          const direct = readOptionalService('uiSession.sessionStatus');
+          if (direct !== undefined) return direct;
+          const ns = readOptionalService('uiSession');
+          try { if (ns?.sessionStatus !== undefined) return ns.sessionStatus; } catch { /* Optional Cordis service association needs its own inject. */ }
           try { return ctx.uiSession?.sessionStatus ?? null; } catch { return null; }
         };
         const suppressedNativeUnread = new Set();
@@ -8408,8 +8419,9 @@ window.__ModuleLoader__.load({
           sessionStatusBridge.syncSource();
           const status = sessionStatusBridge.getSnapshot();
           if (status) return status;
-          const pendingService = typeof ctx.get === 'function' ? ctx.get('uiSession.pendingInteractions') : null;
-          const pendingMap = pendingService?.getSnapshot?.() ?? getUiSession()?.pendingInteractions?.getSnapshot?.();
+          const pendingService = readOptionalService('uiSession.pendingInteractions') ?? injectedPendingInteractions;
+          let pendingMap = null;
+          try { pendingMap = pendingService?.getSnapshot?.() ?? getUiSession()?.pendingInteractions?.getSnapshot?.() ?? null; } catch { pendingMap = null; }
           if (!pendingMap?.size) return null;
           const derived = new Map();
           for (const [id, pendingInteraction] of pendingMap) derived.set(id, { pendingInteraction });
@@ -9962,6 +9974,16 @@ window.__ModuleLoader__.load({
           return () => sessionStatusBridge.dispose();
         },'t3-inbox: session status bridge');
         if (typeof ctx.inject === 'function') {
+          ctx.inject(['uiSession', 'uiSession.sessionStatus'], (scope) => {
+            try { injectedSessionStatus = scope.uiSession?.sessionStatus ?? null; } catch { injectedSessionStatus = null; }
+            try { injectedPendingInteractions = scope.uiSession?.pendingInteractions ?? null; } catch { injectedPendingInteractions = null; }
+            sessionStatusBridge.syncSource({ notifyOnChange:true });
+            scope.effect(() => () => {
+              injectedSessionStatus = null;
+              injectedPendingInteractions = null;
+              sessionStatusBridge.syncSource({ notifyOnChange:true });
+            }, 't3-inbox: session status service');
+          });
           ctx.inject(['uiSession.sessionStatus'], (scope) => {
             sessionStatusBridge.syncSource({ notifyOnChange:true });
             scope.effect(() => () => { sessionStatusBridge.syncSource({ notifyOnChange:true }); }, 't3-inbox: session status service');

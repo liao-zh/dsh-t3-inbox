@@ -11,6 +11,7 @@
 ### Added
 
 - **DSH 版本敏感点笔记**（`notes/版本敏感点.md`）：新建 16 行契约表，覆盖宿主注入服务、宿主事件、`typert` 严格远程协议、客户端服务与 slots、侧栏 DOM / CSS 接缝、兼容性门禁；附「顺带记住的三条」（上游更新频率低、兼容主要靠本 fork 自己跟）与核对记录。
+- **Fork 专属说明**（`README-fork.md`）：汇总本地 `link:` 安装、fork 改动摘要、分支与远端策略、DSH 版本维护与验证命令；上游 `README.md` / `README.zh.md` 顶部的 fork 提示精简为一行链接，减少后续 rebase 上游时的文档冲突。
 
 ### Compatibility
 

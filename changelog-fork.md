@@ -15,6 +15,10 @@
 - **中性灰切换按钮样式**：`工作区` 与 `收件箱` 两个切换按钮共用 `.t3i-view-switch-pill`，尺寸与宿主“新版本”按钮一致（28px 高、`--dsw-radius-sm` 圆角、12px/500 字体、14px 图标 + 4px 间距），配色采用中立灰：`label-primary 14%` 边框、`4%` 浅底、`8%` hover 底色与次级文字色，自动适配浅色 / 深色主题。
 - **收件箱底栏节奏对齐**：`.t3i-foot` 最小高度 52px，与宿主底部账号行对齐；左下角仍只有齿轮设置按钮，不引入账号头像或“新版本”按钮。
 
+### Changed
+
+- **项目缩写徽标字体**：会话列表左侧 16px 项目字母徽标（`.t3i-mono`，如 “SR”）不再使用等宽字体栈（Windows 下回退到 Courier New，呈衬线外观），改为 `var(--dsw-font-family, ...)`（Windows 下为 Segoe UI），保留 700 粗体并跟随 DSH 用户字体设置；同时移除 SVG `<text>` 的 `textLength` / `lengthAdjust="spacingAndGlyphs"`，避免比例字体下窄字母被横向拉伸。
+
 ### Fixed
 
 - **视图切换在 DSH 客户端 Cordis 代理下报错**（`e7737a0`）：
@@ -38,4 +42,3 @@
 ### Compatibility
 
 - 适配 DeepSeek Harness 0.4.0-rc.1 的 `searchStream` 与 Host 版本范围（`7eb4112`）。
-

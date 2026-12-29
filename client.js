@@ -2276,7 +2276,7 @@ window.__ModuleLoader__.load({
       /* T3 Code-style SVG monogram tile: 16px, 25% radius, 18-color hash palette */
       .t3i-mono { display:inline-flex; flex:none; align-items:center; justify-content:center; width:16px; height:16px; border-radius:4px; background:color-mix(in srgb, currentColor 14%, transparent); }
       .t3i-mono svg { display:block; width:16px; height:16px; overflow:visible; }
-      .t3i-mono text { font-family:ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace; }
+      .t3i-mono text { font-family:var(--dsw-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif); }
       .t3i-mono[data-color="gray"] { color:#52525b; }
       .t3i-mono[data-color="red"] { color:#dc2626; }
       .t3i-mono[data-color="orange"] { color:#ea580c; }
@@ -2822,13 +2822,12 @@ window.__ModuleLoader__.load({
       const name = workspaceName(card);
       return { name, ...projectIdentity(name) };
     }
-    /** T3 Code `ProjectMonogram`: 16×16 tile, 25% radius, monospace 2-glyph text. */
+    /** T3 Code `ProjectMonogram`: 16×16 tile, 25% radius, bold 2-glyph text. */
     function Monogram({ card }) {
       const identity = projectIdentity(workspaceName(card));
-      const glyphCount = Array.from(identity.monogram).length;
       return h('span',{className:'t3i-mono','data-color':identity.color,'aria-hidden':true},
         h('svg',{viewBox:'0 0 16 16','aria-hidden':true},
-          h('text',{x:8,y:10.8,textAnchor:'middle',fill:'currentColor',fontSize:8.25,fontWeight:700,textLength:glyphCount === 1 ? 6 : 12,lengthAdjust:'spacingAndGlyphs',textRendering:'geometricPrecision'},identity.monogram)));
+          h('text',{x:8,y:10.8,textAnchor:'middle',fill:'currentColor',fontSize:8.25,fontWeight:700,textRendering:'geometricPrecision'},identity.monogram)));
     }
 
     function inboxRemote(ctx) {

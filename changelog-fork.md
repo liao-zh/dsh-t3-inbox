@@ -4,7 +4,18 @@
 
 - 上游基线：`v0.2.7`（`0fcaf5d`）
 - 本 fork 分支：`feat/footer-view-switch`
-- 当前版本：`0.2.7-fork.2`
+- 当前版本：`0.2.7-fork.3`
+
+## 0.2.7-fork.3 — 2026-12-30
+
+### Added
+
+- **DSH 版本敏感点笔记**（`notes/版本敏感点.md`）：新建 16 行契约表，覆盖宿主注入服务、宿主事件、`typert` 严格远程协议、客户端服务与 slots、侧栏 DOM / CSS 接缝、兼容性门禁；附「顺带记住的三条」（上游更新频率低、兼容主要靠本 fork 自己跟）与核对记录。
+
+### Compatibility
+
+- **核对 DeepSeek Harness 0.4.0-rc.2**（源码层 + 运行版实机）：兼容，无需改代码或声明；`engines.dsh` 与 `@deepseek-ai/dsh-typert-protocol` peer 范围保持 `>=0.2.2-rc.1 <0.5.0-0`。
+- **验证环境**：DSH 0.4.0-rc.2 运行版实机；`node --check` 7 个 JS 文件通过，自带测试 180/180 通过。
 
 ## 0.2.7-fork.2 — 2026-12-28
 

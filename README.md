@@ -11,7 +11,7 @@ English | [简体中文](README.zh.md)
 
 > **Disclaimer:** Visual design and attention-inbox workflow are inspired by [T3 Code](https://github.com/pingdotgg/t3code). This is an independent community plugin and is **not** affiliated with Ping Labs or DeepSeek.
 
-> **Personal fork note:** This `feat/footer-view-switch` branch is a personal fork of upstream `dsh-t3-inbox` v0.2.7, currently at `0.2.7-fork.3`. It adds bottom-sidebar view-switch pills (with the native Workspaces-view “Inbox” switch sharing the bottom account row), aligns the Inbox footer with a neutral-gray switch style while keeping the gear-only setting entry, fixes view switching under the DSH client Cordis proxy, and keeps DSH version-sensitivity notes under `notes/`. See [changelog-fork.md](changelog-fork.md) for details.
+> **Personal fork note:** This `fork/main` branch is a personal fork of upstream `dsh-t3-inbox` v0.2.7, currently at `0.2.7-fork.3`. It adds bottom-sidebar view-switch pills (with the native Workspaces-view “Inbox” switch sharing the bottom account row), aligns the Inbox footer with a neutral-gray switch style while keeping the gear-only setting entry, fixes view switching under the DSH client Cordis proxy, and keeps DSH version-sensitivity notes under `notes/`. See [changelog-fork.md](changelog-fork.md) for details.
 
 ![Light and Dark sidebar comparison](docs/images/sidebar-light-dark.png)
 

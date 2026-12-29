@@ -11,7 +11,7 @@
 
 > **声明：** 视觉与注意力收件箱体验灵感来源于开源项目 [T3 Code](https://github.com/pingdotgg/t3code)。本项目为独立社区插件，与 Ping Labs 或 DeepSeek 官方均无从属关系。
 
-> **个人 fork 说明：** 当前 `feat/footer-view-switch` 分支是基于上游 `dsh-t3-inbox` v0.2.7 的个人 fork，版本 `0.2.7-fork.3`。本 fork 增加底栏视图切换胶囊（原生工作区视图中“收件箱”与底部账号行同行），收件箱底栏使用同款中性灰按钮并保持左下角仅设置按钮，修复 DSH 客户端 Cordis 代理下的视图切换报错，并在 `notes/` 维护 DSH 版本敏感点笔记。详见 [changelog-fork.md](changelog-fork.md)。
+> **个人 fork 说明：** 当前 `fork/main` 分支是基于上游 `dsh-t3-inbox` v0.2.7 的个人 fork，版本 `0.2.7-fork.3`。本 fork 增加底栏视图切换胶囊（原生工作区视图中“收件箱”与底部账号行同行），收件箱底栏使用同款中性灰按钮并保持左下角仅设置按钮，修复 DSH 客户端 Cordis 代理下的视图切换报错，并在 `notes/` 维护 DSH 版本敏感点笔记。详见 [changelog-fork.md](changelog-fork.md)。
 
 ![浅色与深色模式侧边栏对比](docs/images/sidebar-light-dark.zh.png)
 

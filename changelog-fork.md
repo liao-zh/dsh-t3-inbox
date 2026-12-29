@@ -3,7 +3,7 @@
 本文件只记录本个人 fork 相对上游 [tungloong/dsh-t3-inbox](https://github.com/tungloong/dsh-t3-inbox) 的改动；上游发布历史见上游仓库的 tags / releases。
 
 - 上游基线：`v0.2.7`（`0fcaf5d`）
-- 本 fork 分支：`feat/footer-view-switch`
+- 本 fork 分支：`fork/main`（原 `feat/footer-view-switch`）
 - 当前版本：`0.2.7-fork.3`
 
 ## 0.2.7-fork.3 — 2026-12-30
